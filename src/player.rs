@@ -1245,11 +1245,8 @@ mod tests {
 
     #[test]
     fn audio_tail_drain_waits_and_cancel_aborts() {
-        let stream = match rodio::OutputStreamBuilder::open_default_stream() {
-            Ok(s) => s,
-            Err(_) => return, // no audio output in this environment: skip
-        };
-        let sink = rodio::Sink::connect_new(stream.mixer());
+        // Exercise the real queue without opening a physical audio device.
+        let (sink, output) = rodio::Sink::new();
         let shared = Arc::new(PlayerShared {
             status: AtomicU8::new(STATUS_STOPPED),
             position_ticks: AtomicI64::new(0),
@@ -1270,9 +1267,15 @@ mod tests {
         // 0.25 s of silence: drain must wait for it to play out.
         sink.append(SamplesBuffer::new(2, 48000, vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
         let start = Instant::now();
+        let consumer = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(250));
+            // One more sample retires the chunk; the idle queue emits silence forever.
+            output.take(AUDIO_CHUNK_FRAMES * 2 + 1).count()
+        });
         drain_audio_tail(&sink, &shared, 1, &cancelled);
         assert!(start.elapsed() >= Duration::from_millis(200), "drain must wait for queued tail");
         assert_eq!(sink.len(), 0);
+        consumer.join().unwrap();
         // Cancellation aborts the wait immediately, retaining the tail.
         sink.append(SamplesBuffer::new(2, 48000, vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
         cancelled.store(true, Ordering::Relaxed);
