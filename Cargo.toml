@@ -1,0 +1,36 @@
+[package]
+name = "clip-chopper-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Clip Chopper — trim videos keeping the original quality. Rust + GPUI port."
+
+[dependencies]
+gpui = { version = "0.3.0", default-features = false, features = ["font-kit", "test-support"] }
+gpui_platform = { version = "0.3.0", features = ["wayland", "x11", "test-support"] }
+gpui_renderer_wgpu = "0.3.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rfd = "0.15"
+rodio = "0.21"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
+
+
+# Windows only: runtime extraction of installed Segoe system-font outlines.
+# Already locked as a transitive dependency (0.25.1); no font files embedded.
+[target.'cfg(windows)'.dependencies]
+ttf-parser = "0.25.1"
+# Backdrop dark chrome: raw HWND via raw-window-handle (already locked
+# transitively at 0.6.2 via gpui_platform_windows).
+raw-window-handle = "0.6"
+
+[build-dependencies]
+winres = "0.1"
+
+[lints.rust]
+unused_crate_dependencies = "allow"
+
+[profile.release]
+lto = "thin"

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    env:
+      GPUI_SHADERS_DIR: ${{ github.workspace }}\shaders-fxc
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: x86_64-pc-windows-msvc
+
+      - name: Put Git usr/bin on PATH (for sh)
+        shell: pwsh
+        run: |
+          $gitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+          if (-not (Test-Path $gitBin)) { throw "Git usr/bin not found: $gitBin" }
+          Add-Content -Path $env:GITHUB_ENV -Value "PATH=$gitBin;$env:PATH"
+
+      - name: Set CLIP_CHOPPER_WORKDIR (temp)
+        shell: pwsh
+        run: |
+          $workdir = Join-Path $env:RUNNER_TEMP 'clip-chopper'
+          New-Item -ItemType Directory -Force -Path $workdir | Out-Null
+          Add-Content -Path $env:GITHUB_ENV -Value "CLIP_CHOPPER_WORKDIR=$workdir"
+
+      - uses: actions/cache@v6.1.0
+        with:
+          path: .cache/ffmpeg
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/Get-FFmpeg.ps1') }}
+
+      - name: Fetch FFmpeg into dist
+        shell: pwsh
+        run: ./scripts/Get-FFmpeg.ps1
+
+      - name: Point CLIP_CHOPPER_FFMPEG/CLIP_CHOPPER_FFPROBE at dist
+        shell: pwsh
+        run: |
+          $ffmpeg = Join-Path $env:GITHUB_WORKSPACE 'dist\ffmpeg.exe'
+          $ffprobe = Join-Path $env:GITHUB_WORKSPACE 'dist\ffprobe.exe'
+          if (-not (Test-Path $ffmpeg)) { throw "ffmpeg.exe not produced: $ffmpeg" }
+          if (-not (Test-Path $ffprobe)) { throw "ffprobe.exe not produced: $ffprobe" }
+          Add-Content -Path $env:GITHUB_ENV -Value "CLIP_CHOPPER_FFMPEG=$ffmpeg"
+          Add-Content -Path $env:GITHUB_ENV -Value "CLIP_CHOPPER_FFPROBE=$ffprobe"
+
+      - name: Tests (locked, single-threaded)
+        shell: pwsh
+        run: cargo test --locked -- --test-threads=1
+
+      - name: Release build
+        shell: pwsh
+        run: cargo build --release --locked
+
+      - name: Package tagged builds
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw 'Expected a vX.Y.Z tag'
+          }
+          ./scripts/Package.ps1 -Version $env:GITHUB_REF_NAME.Substring(1)
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.ref_type == 'tag'
+        with:
+          name: windows-release
+          path: release/
+          compression-level: 0
+          if-no-files-found: error

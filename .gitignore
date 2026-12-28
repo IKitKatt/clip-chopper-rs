@@ -1,0 +1,40 @@
+/docs/superpowers/
+/.superpowers/
+
+# Build / release outputs
+target/
+dist/
+release/
+.cache/
+
+# Runtime state and logs
+state.json
+config.json
+logs/
+*.log
+
+# Secrets, certificates and keys
+.env*
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.secret
+id_rsa*
+id_ed25519*
+
+# IDE and OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.Zone.Identifier
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+*.orig
