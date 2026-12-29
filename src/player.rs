@@ -3,7 +3,7 @@
 //! Video: `ffmpeg -ss <pos> -i <file> -map 0:v:<idx> -vf fps=<fps> -f rawvideo
 //! -pix_fmt rgb24 -` decoded frame-by-frame into a shared slot.
 //! Audio: `ffmpeg -ss <pos> -i <file> -map 0:a:<idx> -f f32le -ar 48000 -ac 2 -`
-//! streamed into a rodio Sink on a dedicated thread.
+//! streamed into a rodio Player on a dedicated thread.
 //!
 //! The video frame counter is the master clock; audio restarts from the same
 //! position on play/seek (drift is acceptable — documented simplification of
@@ -501,7 +501,7 @@ fn read_exact(reader: &mut impl Read, buf: &mut [u8]) -> std::io::Result<()> {
 struct AudioHandle {
     child: Child,
     reader: thread::JoinHandle<()>,
-    sink: Arc<rodio::Sink>,
+    sink: Arc<rodio::Player>,
     /// Set before sink.stop() so a reader mid-append cannot append after
     /// cancellation.
     cancelled: Arc<AtomicBool>,
@@ -510,13 +510,13 @@ struct AudioHandle {
 /// Wait until already-queued audio has played out, unless superseded or
 /// cancelled. Only called after natural EOF, so cancellation still
 /// discards the tail immediately.
-fn drain_audio_tail(sink: &rodio::Sink, shared: &Arc<PlayerShared>, generation: u64, cancelled: &AtomicBool) {
+fn drain_audio_tail(sink: &rodio::Player, shared: &Arc<PlayerShared>, generation: u64, cancelled: &AtomicBool) {
     while sink.len() > 0 && generation_is_current(generation, shared) && !cancelled.load(Ordering::Relaxed) {
         thread::sleep(Duration::from_millis(25));
     }
 }
 
-fn spawn_audio(shared: &Arc<PlayerShared>, state: &PlayerState, start_ticks: i64, generation: u64, accurate: bool, done_tx: mpsc::Sender<Event>, out_stream: &mut Option<rodio::OutputStream>) -> Option<AudioHandle> {
+fn spawn_audio(shared: &Arc<PlayerShared>, state: &PlayerState, start_ticks: i64, generation: u64, accurate: bool, done_tx: mpsc::Sender<Event>, out_stream: &mut Option<rodio::MixerDeviceSink>) -> Option<AudioHandle> {
     let info = state.info.as_ref()?;
     if info.audio_streams.is_empty() {
         return None;
@@ -544,9 +544,9 @@ fn spawn_audio(shared: &Arc<PlayerShared>, state: &PlayerState, start_ticks: i64
 
     // Reuse one output stream for every seek; only the sink is recreated.
     if out_stream.is_none() {
-        *out_stream = Some(rodio::OutputStreamBuilder::open_default_stream().ok()?);
+        *out_stream = Some(rodio::DeviceSinkBuilder::open_default_sink().ok()?);
     }
-    let sink = Arc::new(rodio::Sink::connect_new(out_stream.as_ref().unwrap().mixer()));
+    let sink = Arc::new(rodio::Player::connect_new(out_stream.as_ref().unwrap().mixer()));
     sink.set_volume(state.volume);
 
     let mut child = cmd.spawn().ok()?;
@@ -597,7 +597,7 @@ fn spawn_audio(shared: &Arc<PlayerShared>, state: &PlayerState, start_ticks: i64
             for (i, b) in bytes[..complete_bytes].chunks_exact(4).enumerate() {
                 buf[i] = f32::from_le_bytes([b[0], b[1], b[2], b[3]]);
             }
-            sink2.append(SamplesBuffer::new(2, 48000, buf));
+            sink2.append(SamplesBuffer::new(rodio::nz!(2), rodio::nz!(48000), buf));
         }
         // Let queued tail play out before reporting completion, so the
         // controller does not stop the sink on the last samples.
@@ -619,7 +619,7 @@ struct PlayerInner {
     shared: Arc<PlayerShared>,
     event_rx: Receiver<Event>,
     done_tx: mpsc::Sender<Event>,
-    out_stream: Option<rodio::OutputStream>,
+    out_stream: Option<rodio::MixerDeviceSink>,
     state: PlayerState,
 }
 
@@ -1246,7 +1246,7 @@ mod tests {
     #[test]
     fn audio_tail_drain_waits_and_cancel_aborts() {
         // Exercise the real queue without opening a physical audio device.
-        let (sink, output) = rodio::Sink::new();
+        let (sink, output) = rodio::Player::new();
         let shared = Arc::new(PlayerShared {
             status: AtomicU8::new(STATUS_STOPPED),
             position_ticks: AtomicI64::new(0),
@@ -1265,7 +1265,7 @@ mod tests {
         });
         let cancelled = AtomicBool::new(false);
         // 0.25 s of silence: drain must wait for it to play out.
-        sink.append(SamplesBuffer::new(2, 48000, vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
+        sink.append(SamplesBuffer::new(rodio::nz!(2), rodio::nz!(48000), vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
         let start = Instant::now();
         let consumer = thread::spawn(move || {
             thread::sleep(Duration::from_millis(250));
@@ -1277,7 +1277,7 @@ mod tests {
         assert_eq!(sink.len(), 0);
         consumer.join().unwrap();
         // Cancellation aborts the wait immediately, retaining the tail.
-        sink.append(SamplesBuffer::new(2, 48000, vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
+        sink.append(SamplesBuffer::new(rodio::nz!(2), rodio::nz!(48000), vec![0.0f32; AUDIO_CHUNK_FRAMES * 2]));
         cancelled.store(true, Ordering::Relaxed);
         let start = Instant::now();
         drain_audio_tail(&sink, &shared, 1, &cancelled);
