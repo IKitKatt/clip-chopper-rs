@@ -8,8 +8,8 @@ It applies to upstream material. Third-party components retain their own license
 
 | Project | Version | License | Link |
 |---|---|---|---|
-| GPUI (`gpui`, `gpui_platform`, `gpui_renderer_wgpu`) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/zed/tree/main/crates/gpui |
-| GPUI D3D11 renderer (Windows shaders) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/zed/tree/main/crates/gpui |
+| GPUI (`gpui`, `gpui_platform`, `gpui_renderer_wgpu`) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/gpui |
+| GPUI D3D11 renderer (Windows shaders) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/gpui |
 | rodio | 0.23.0 | MIT OR Apache-2.0 | https://github.com/RustAudio/rodio |
 | serde | 1.0.230 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | https://github.com/serde-rs/json |
