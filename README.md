@@ -78,7 +78,7 @@ Branch from `dev` and target `dev` in all pull requests, including dependency up
 ## Credits
 
 - [Clip Chopper](https://github.com/StableForge/clip-chopper) — original interface and editing behavior ([upstream license](LICENSE)).
-- [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) — interface and rendering.
+- [GPUI](https://github.com/zed-industries/gpui) — interface and rendering.
 - [FFmpeg and FFprobe](https://ffmpeg.org/) — metadata, decoding, and export.
 - [rodio](https://github.com/RustAudio/rodio) — audio playback.
 

@@ -78,7 +78,7 @@ cargo build --release --locked
 ## Использованные проекты
 
 - [Clip Chopper](https://github.com/StableForge/clip-chopper) — исходный интерфейс и логика редактирования ([лицензия оригинала](LICENSE)).
-- [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) — интерфейс и отрисовка.
+- [GPUI](https://github.com/zed-industries/gpui) — интерфейс и отрисовка.
 - [FFmpeg и FFprobe](https://ffmpeg.org/) — метаданные, декодирование и экспорт.
 - [rodio](https://github.com/RustAudio/rodio) — воспроизведение звука.
 
