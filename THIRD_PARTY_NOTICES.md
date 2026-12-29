@@ -10,13 +10,13 @@ It applies to upstream material. Third-party components retain their own license
 |---|---|---|---|
 | GPUI (`gpui`, `gpui_platform`, `gpui_renderer_wgpu`) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/zed/tree/main/crates/gpui |
 | GPUI D3D11 renderer (Windows shaders) | 0.3.0 | Apache-2.0 | https://github.com/zed-industries/zed/tree/main/crates/gpui |
-| rodio | 0.21.1 | MIT OR Apache-2.0 | https://github.com/RustAudio/rodio |
+| rodio | 0.23.0 | MIT OR Apache-2.0 | https://github.com/RustAudio/rodio |
 | serde | 1.0.230 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | https://github.com/serde-rs/json |
 | anyhow | 1.0.105 | MIT OR Apache-2.0 | https://github.com/dtolnay/anyhow |
 | tracing | 0.1.45 | MIT | https://github.com/tokio-rs/tracing |
 | tracing-subscriber | 0.3.24 | MIT | https://github.com/tokio-rs/tracing |
-| rfd | 0.15.4 | MIT | https://github.com/PolyMeilex/rfd |
+| rfd | 0.18.0 | MIT | https://github.com/PolyMeilex/rfd |
 | image | 0.25.10 | MIT OR Apache-2.0 | https://github.com/image-rs/image |
 | ttf-parser | 0.25.1 | MIT OR Apache-2.0 | https://github.com/harfbuzz/ttf-parser |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | https://github.com/rust-windowing/raw-window-handle |

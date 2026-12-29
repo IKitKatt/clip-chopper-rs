@@ -57,13 +57,13 @@ cargo build --release --locked
 Установите Inno Setup 6 и после сборки выполните команду с версией из `Cargo.toml`:
 
 ```powershell
-.\scripts\Package.ps1 -Version 0.1.0
+.\scripts\Package.ps1 -Version 0.1.1
 ```
 
 Результат:
 
-- `release/ClipChopper-RS-0.1.0-Setup.exe`
-- `release/ClipChopper-RS-0.1.0-Portable.zip`
+- `release/ClipChopper-RS-0.1.1-Setup.exe`
+- `release/ClipChopper-RS-0.1.1-Portable.zip`
 - `release/SHA256SUMS.txt`
 
 GitHub Actions собирает проект и запускает тесты при отправке изменений и в запросах на слияние. CodeQL проверяет код, Dependabot следит за обновлениями зависимостей. Тег `vX.Y.Z`, совпадающий с версией пакета, запускает сборку **черновика** релиза. После проверки файлов опубликуйте его вручную.

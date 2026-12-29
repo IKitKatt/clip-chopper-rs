@@ -57,13 +57,13 @@ The script downloads GyanD's FFmpeg 9.1 Essentials build into a local cache and 
 Install Inno Setup 6. After building, run the following command using the version in `Cargo.toml`:
 
 ```powershell
-.\scripts\Package.ps1 -Version 0.1.0
+.\scripts\Package.ps1 -Version 0.1.1
 ```
 
 It uses the built executable and `dist/` and produces:
 
-- `release/ClipChopper-RS-0.1.0-Setup.exe`
-- `release/ClipChopper-RS-0.1.0-Portable.zip`
+- `release/ClipChopper-RS-0.1.1-Setup.exe`
+- `release/ClipChopper-RS-0.1.1-Portable.zip`
 - `release/SHA256SUMS.txt`
 
 GitHub Actions builds and tests pushes and pull requests. CodeQL scans the code and Dependabot checks for dependency updates. A `vX.Y.Z` tag matching the package version creates a **draft** release. Review the files and publish it manually.
