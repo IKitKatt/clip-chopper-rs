@@ -1,6 +1,6 @@
 # ClipChopper RS
 
-**English** · [Русский](README.ru.md) · [Download for Windows x64](https://github.com/IKitKatt/clip-chopper-rs/releases)
+**English** · [Русский](README.ru.md)
 
 Trim a video in a few keystrokes. Open a file, mark the start and end with **I** and **O**, then press **Ctrl+S**. ClipChopper copies streams without quality loss when the format and cut points allow it. Cropping or changing video settings requires re-encoding.
 
